@@ -9,7 +9,7 @@ p=argparse.ArgumentParser(description=__doc__);p.add_argument('manifest');p.add_
 if os.geteuid()!=0:raise SystemExit('Root required')
 manifest=pathlib.Path(args.manifest).resolve();base=pathlib.Path('/var/backups/modsecurity-dashboard').resolve()
 if not manifest.is_relative_to(base) or manifest.name!='manifest.json':raise SystemExit('Use an installation manifest under /var/backups/modsecurity-dashboard')
-items=json.loads(manifest.read_text());allowed=('/usr/local/lib/apache-waf/','/usr/local/lib/aftech-waf/','/usr/local/lib/modsecurity-operations/','/usr/local/lib/modsecurity-updates/','/usr/share/webmin/modsecurity/','/usr/local/lib/modsecurity-dashboard/','/usr/local/cpanel/whostmgr/docroot/cgi/modsecurity-dashboard/')
+items=json.loads(manifest.read_text());allowed=('/usr/local/share/apache-waf/','/usr/local/share/aftech-waf/','/usr/local/lib/apache-waf/','/usr/local/lib/aftech-waf/','/usr/local/lib/modsecurity-operations/','/usr/local/lib/modsecurity-updates/','/usr/share/webmin/modsecurity/','/usr/local/lib/modsecurity-dashboard/','/usr/local/cpanel/whostmgr/docroot/cgi/modsecurity-dashboard/')
 plan=[]
 for path,row in items.items():
  if not path.startswith(allowed) and path not in ('/usr/local/sbin/aftech-waf','/var/cpanel/apps/modsecurity-dashboard.conf'):continue

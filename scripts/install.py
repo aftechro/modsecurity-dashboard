@@ -94,6 +94,7 @@ def main():
             add(ROOT/'src/nginx/main.py',backend,0o755)
         for f in (ROOT/'src'/args.server).iterdir():
             if f.suffix in ('.py','.php') and not f.name.startswith('test_') and f.name!='main.py':add(f,lib/f.name,0o755 if f.suffix=='.py' else 0o644)
+        add(ROOT/'src'/args.server/'verify-cookie.php',Path('/usr/local/share')/('apache-waf' if args.server=='apache' else 'aftech-waf')/'verify-cookie.php')
         for f in (ROOT/'web'/args.server).iterdir():add(f,Path('/usr/share/webmin/modsecurity')/f.name,0o755 if f.suffix=='.cgi' else 0o644)
         for source,target in [('operations.py','operations.py'),('gateway.py','gateway.py')]:add(ROOT/'src/common'/source,Path('/usr/local/lib/modsecurity-operations')/target,0o755)
         add(ROOT/'src/common/updates.py','/usr/local/lib/modsecurity-updates/manager.py',0o755)
