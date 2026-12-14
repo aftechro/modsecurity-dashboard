@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+package-lock.json
+test-results/
+playwright-report/
+*.sqlite*
+*.key
+*.pem
+.env*
+*.tar*
+*.zip
+.runtime/
