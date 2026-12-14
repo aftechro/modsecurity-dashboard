@@ -88,6 +88,21 @@ class CPanelTests(unittest.TestCase):
     def test_reason_required_and_history_traversal_refused(self):
         with self.assertRaises(ValueError):self.a.dispatch(self.req(action='save-php',reason=''))
         with self.assertRaises(ValueError):self.a.dispatch(self.req(action='revert',id='../../etc/passwd'))
+    def test_failed_php_validation_restores_native_version(self):
+        view=self.a.dispatch(self.req(action='php'));self.native.fail_preview=True
+        with self.assertRaisesRegex(ValueError,'rolled-back'):
+            self.a.dispatch(self.req(action='save-php',version='ea-php83',php_fpm='0',base_hash=view['hash']))
+        self.assertEqual(self.native.php,{'version':'ea-php84','php_fpm':1})
+        self.assertEqual(self.a.history()[0]['status'],'rolled-back')
+    def test_whm_schema_failure_is_not_treated_as_success(self):
+        self.a.runner=lambda args,**kw:subprocess.CompletedProcess(args,0,json.dumps({'metadata':{'result':0,'reason':'fixture denial'}}),'')
+        with self.assertRaisesRegex(ValueError,'WHM rejected'):self.a.inventory()
+    @unittest.skipIf(sys.platform=='win32','Symlink privilege is not assumed on Windows')
+    def test_symbolic_link_destination_refused(self):
+        target=self.root/'target';target.write_text('original')
+        link=self.root/'link';link.symlink_to(target)
+        with self.assertRaisesRegex(ValueError,'symbolic-link'):m.atomic(link,'changed')
+        self.assertEqual(target.read_text(),'original')
     def test_redaction(self):
         s=m.redact('Cookie: secret\nAuthorization: Bearer secret\nPOST /wp-admin/a?nonce=secret HTTP/1.1')
         self.assertNotIn('secret',s)
